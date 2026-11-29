@@ -7,6 +7,8 @@ import type {
   OpportunityListResponse,
   OpportunityResponse,
   UpdateOpportunityRequest,
+  ReminderListParams,
+  ReminderListResponse,
 } from "../types/opportunityTypes";
 
 import type { MessageResponse } from "../../auth/types/auth.types";
@@ -19,6 +21,17 @@ export const opportunityService = {
   ): Promise<OpportunityListResponse> {
     const response = await apiClient.get<OpportunityListResponse>(
       BASE_URL,
+      { params },
+    );
+
+    return response.data;
+  },
+
+  async getReminders(
+    params: ReminderListParams = {},
+  ): Promise<ReminderListResponse> {
+    const response = await apiClient.get<ReminderListResponse>(
+      `${BASE_URL}/reminders`,
       { params },
     );
 

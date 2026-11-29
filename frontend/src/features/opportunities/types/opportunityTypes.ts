@@ -26,6 +26,25 @@ export type OpportunitySort =
   | "title_asc"
   | "title_desc";
 
+export type ReminderStatus =
+  | "upcoming"
+  | "due"
+  | "overdue"
+  | "sent";
+
+export interface ReminderListParams {
+  status?: ReminderStatus;
+  type?: OpportunityType;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface ReminderListResponse {
+  reminders: Opportunity[];
+  pagination: OpportunityPagination;
+}
+
 export interface OpportunityCategory {
   _id: string;
   name: string;
@@ -45,6 +64,7 @@ export interface Opportunity {
   link?: string;
   notes?: string;
   followUpAt: string | null;
+  followUpEmailSentAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }

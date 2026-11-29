@@ -1,4 +1,4 @@
-import { Center, Loader, Stack, Text, Title } from "@mantine/core";
+import { Center, Loader } from "@mantine/core";
 import {
   Navigate,
   Route,
@@ -17,25 +17,11 @@ import ResetPasswordPage from "./features/auth/pages/ResetPasswordPage";
 
 import DashboardPage from "./features/dashboard/pages/DashboardPage";
 import OpportunitiesPage from "./features/opportunities/pages/OpportunitiesPage";
+import RemindersPage from "./features/opportunities/pages/RemindersPage";
 import CategoriesPage from "./features/categories/pages/CategoriesPage";
+import AnalyticsPage from "./features/analytics/pages/AnalyticsPage";
+import SettingsPage from "./features/settings/pages/SettingsPage";
 import AppLayout from "./app/layouts/AppLayout";
-
-interface PlaceholderPageProps {
-  title: string;
-}
-
-const PlaceholderPage = ({ title }: PlaceholderPageProps) => {
-  return (
-    <Center mih="50vh">
-      <Stack align="center" gap="xs">
-        <Title order={3}>{title}</Title>
-        <Text c="dimmed" size="sm">
-          This section is not implemented yet.
-        </Text>
-      </Stack>
-    </Center>
-  );
-};
 
 const RootRedirect = () => {
   const { isAuthenticated, isLoading } = useAuth();
@@ -82,7 +68,7 @@ function App() {
 
           <Route
             path="/reminders"
-            element={<PlaceholderPage title="Reminders" />}
+            element={<RemindersPage />}
           />
 
           <Route
@@ -92,12 +78,12 @@ function App() {
 
           <Route
             path="/analytics"
-            element={<PlaceholderPage title="Analytics" />}
+            element={<AnalyticsPage />}
           />
 
           <Route
             path="/settings"
-            element={<PlaceholderPage title="Settings" />}
+            element={<SettingsPage />}
           />
         </Route>
       </Route>

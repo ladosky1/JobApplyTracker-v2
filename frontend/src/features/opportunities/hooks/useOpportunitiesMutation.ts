@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { opportunityService } from "../services/opportunityService";
 
 import { opportunityKeys } from "./useOpportunities";
+import { reminderKeys } from "./useReminders";
 
 import type {
   CreateOpportunityRequest,
@@ -15,6 +16,9 @@ const invalidateOpportunityData = async (
   await Promise.all([
     queryClient.invalidateQueries({
       queryKey: opportunityKeys.all,
+    }),
+    queryClient.invalidateQueries({
+      queryKey: reminderKeys.all,
     }),
     queryClient.invalidateQueries({
       queryKey: ["dashboard"],

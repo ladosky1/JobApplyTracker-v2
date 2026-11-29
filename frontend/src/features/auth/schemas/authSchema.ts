@@ -105,3 +105,38 @@ export const resetPasswordSchema = z
 export type ResetPasswordFormValues = z.infer<
   typeof resetPasswordSchema
 >;
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, 'Current password is required.')
+      .max(128, 'Password is too long.'),
+
+    newPassword: z
+      .string()
+      .min(8, 'Password must be at least 8 characters.')
+      .max(128, 'Password cannot exceed 128 characters.'),
+
+    confirmPassword: z
+      .string()
+      .min(1, 'Please confirm your new password.'),
+  })
+  .refine(
+    (values) => values.newPassword === values.confirmPassword,
+    {
+      message: 'Passwords do not match.',
+      path: ['confirmPassword'],
+    },
+  )
+  .refine(
+    (values) => values.currentPassword !== values.newPassword,
+    {
+      message: 'Your new password must be different from your current password.',
+      path: ['newPassword'],
+    },
+  );
+
+export type ChangePasswordFormValues = z.infer<
+  typeof changePasswordSchema
+>;
