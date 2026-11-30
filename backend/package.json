@@ -4,7 +4,7 @@
   "description": "Backend API for J&GPursuits",
   "main": "dist/server.js",
   "scripts": {
-    "test": "node --test",
+    "test": "npm run build && node --test dist/tests/opportunityValidator.test.js",
     "start": "node dist/server.js",
     "dev": "tsx watch server.ts",
     "build": "tsc",
