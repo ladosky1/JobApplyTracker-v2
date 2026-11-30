@@ -4,7 +4,7 @@
   "description": "Backend API for J&GPursuits",
   "main": "dist/server.js",
   "scripts": {
-    "test": "npm run build && node --test dist/tests/opportunityValidator.test.js",
+    "test": "npm run build && node --test dist/tests/*.test.js",
     "start": "node dist/server.js",
     "dev": "tsx watch server.ts",
     "build": "tsc",
@@ -31,6 +31,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.5",
     "@types/nodemailer": "^8.0.2",
+    "mongodb-memory-server": "^11.4.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
