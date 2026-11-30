@@ -9,6 +9,7 @@ import Opportunity from "../model/Opportunity.js";
 
 import {
     getOpportunityById,
+    createOpportunity,
     updateOpportunity,
     deleteOpportunity,
 } from "../services/opportunityService.js";
@@ -19,6 +20,8 @@ let userA: InstanceType<typeof User>;
 let userB: InstanceType<typeof User>;
 
 let userBOpportunityId: string;
+let userAOpportunityId: string;
+let userBCategoryId: string;
 
 describe("Opportunity ownership protection", () => {
     before(async () => {
@@ -41,25 +44,41 @@ describe("Opportunity ownership protection", () => {
 
     beforeEach(async () => {
         await Opportunity.deleteMany({});
+        await Category.deleteMany({});
 
-        await Category.deleteMany({ user: userB._id });
+        const userACategory = await Category.create({
+            user: userA._id,
+            name: "Development",
+            normalizedName: "development",
+            type: "job",
+        });
 
-        const category = await Category.create({
+        const userBCategory = await Category.create({
             user: userB._id,
             name: "Development",
             normalizedName: "development",
             type: "job",
         });
 
-        const opportunity = await Opportunity.create({
-            user: userB._id,
+        const userAOpportunity = await Opportunity.create({
+            user: userA._id,
             type: "job",
-            title: "Backend Developer",
-            category: category._id,
+            title: "Frontend Developer",
+            category: userACategory._id,
             status: "applied",
         });
 
-        userBOpportunityId = opportunity._id.toString();
+        const userBOpportunity = await Opportunity.create({
+            user: userB._id,
+            type: "job",
+            title: "Backend Developer",
+            category: userBCategory._id,
+            status: "applied",
+        });
+
+        userAOpportunityId = userAOpportunity._id.toString();
+        userBOpportunityId = userBOpportunity._id.toString();
+        userBCategoryId = userBCategory._id.toString();
     });
 
     after(async () => {
@@ -114,6 +133,48 @@ describe("Opportunity ownership protection", () => {
         );
 
         assert.notEqual(opportunity, null);
+    });
+
+    it("prevents User A from creating an opportunity with User B's category", async () => {
+        await assert.rejects(
+            createOpportunity(userA._id.toString(), {
+                type: "job",
+                title: "Fullstack Developer",
+                categoryId: userBCategoryId,
+            }),
+            (error: Error & { statusCode?: number }) => {
+                assert.equal(error.statusCode, 404);
+                return true;
+            },
+        );
+    });
+
+    it("prevents User A from assigning User B's category to their opportunity", async () => {
+        await assert.rejects(
+            updateOpportunity(
+                userA._id.toString(),
+                userAOpportunityId,
+                { categoryId: userBCategoryId },
+            ),
+            (error: Error & { statusCode?: number }) => {
+                assert.equal(error.statusCode, 404);
+                return true;
+            },
+        );
+
+        const opportunity = await Opportunity.findById(
+            userAOpportunityId,
+        );
+
+        const userACategory = await Category.findOne({
+            user: userA._id,
+            normalizedName: "development",
+        });
+
+        assert.equal(
+            opportunity?.category.toString(),
+            userACategory?._id.toString(),
+        );
     });
 
     it("allows User B to retrieve their own opportunity", async () => {
