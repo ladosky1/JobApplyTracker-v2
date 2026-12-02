@@ -28,9 +28,6 @@ export const updateCategorySchema = z.object({
 });
 
 export const deleteCategorySchema = z.object({
-    body: z.object({
-        mode: z.enum(["reassign", "delete_opportunities"]),
-    }),
     params: z.object({
         categoryId: z.string().regex(
             /^[a-f\d]{24}$/i,

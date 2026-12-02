@@ -13,6 +13,7 @@ import {
 import {
     createCategorySchema,
     updateCategorySchema,
+    deleteCategorySchema,
 } from "../validators/categoryValidator.js";
 
 const router = express.Router();
@@ -31,6 +32,10 @@ router.patch(
     updateCategory,
 );
 
-router.delete("/:categoryId", deleteCategory);
+router.delete(
+    "/:categoryId", 
+    validate(deleteCategorySchema),
+    deleteCategory
+);
 
 export default router;
