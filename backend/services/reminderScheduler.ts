@@ -16,6 +16,8 @@ const MAX_REMINDER_ATTEMPTS = 3;
 const BATCH_SIZE = 50;
 
 let isProcessing = false;
+let processingFinished: Promise<void> | null = null;
+let resolveProcessingFinished: (() => void) | null = null;
 
 const releaseClaim = async (
     opportunityId: string,
@@ -92,6 +94,9 @@ export const processDueReminders = async (
     if (isProcessing) return;
 
     isProcessing = true;
+    processingFinished = new Promise<void>((resolve) => {
+        resolveProcessingFinished = resolve;
+    });
 
     try {
         const now = new Date();
@@ -258,6 +263,9 @@ export const processDueReminders = async (
         );
     } finally {
         isProcessing = false;
+        resolveProcessingFinished?.();
+        processingFinished = null;
+        resolveProcessingFinished = null;
     }
 };
 
@@ -269,4 +277,8 @@ export const startReminderScheduler = (): NodeJS.Timeout => {
     return setInterval(() => {
         void processDueReminders();
     }, SCHEDULER_INTERVAL);
+};
+
+export const waitForReminderSchedulerToFinish = async (): Promise<void> => {
+    await processingFinished;
 };
