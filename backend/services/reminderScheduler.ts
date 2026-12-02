@@ -34,7 +34,60 @@ const releaseClaim = async (
     );
 };
 
-const processDueReminders = async (): Promise<void> => {
+export const claimDueReminder = async (
+    opportunityId: string,
+    oldestAllowedReminder: Date,
+    claimedAt: Date,
+) => {
+    const activeStatusFilter: QueryFilter<IOpportunity> = {
+        $or: [
+            {
+                type: "job",
+                status: { $nin: [...TERMINAL_JOB_STATUSES] },
+            },
+            {
+                type: "gig",
+                status: { $nin: [...TERMINAL_GIG_STATUSES] },
+            },
+        ],
+    };
+
+    return Opportunity.findOneAndUpdate(
+        {
+            _id: opportunityId,
+            followUpAt: {
+                $gt: oldestAllowedReminder,
+                $lte: claimedAt,
+            },
+            followUpEmailSentAt: null,
+            followUpEmailAttempts: { $lt: MAX_REMINDER_ATTEMPTS },
+            $and: [
+                activeStatusFilter,
+                {
+                    $or: [
+                        { followUpEmailClaimedAt: null },
+                        {
+                            followUpEmailClaimedAt: {
+                                $lte: new Date(
+                                    claimedAt.getTime() - CLAIM_LEASE_DURATION,
+                                ),
+                            },
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            $set: { followUpEmailClaimedAt: claimedAt },
+            $inc: { followUpEmailAttempts: 1 },
+        },
+        { returnDocument: "after" },
+    );
+};
+
+export const processDueReminders = async (
+    sendReminderEmail = sendFollowUpReminderEmail,
+): Promise<void> => {
     // Prevent overlapping executions in this server process.
     if (isProcessing) return;
 
@@ -101,45 +154,11 @@ const processDueReminders = async (): Promise<void> => {
 
             try {
                 // Atomically claim the reminder and increment its attempt count.
-                const claimedOpportunity =
-                    await Opportunity.findOneAndUpdate(
-                        {
-                            _id: candidate._id,
-                            followUpAt: {
-                                $gt: oldestAllowedReminder,
-                                $lte: claimedAt,
-                            },
-                            followUpEmailSentAt: null,
-                            followUpEmailAttempts: {
-                                $lt: MAX_REMINDER_ATTEMPTS,
-                            },
-                            $and: [
-                                activeStatusFilter,
-                                {
-                                    $or: [
-                                        { followUpEmailClaimedAt: null },
-                                        {
-                                            followUpEmailClaimedAt: {
-                                                $lte: new Date(
-                                                    claimedAt.getTime() -
-                                                        CLAIM_LEASE_DURATION,
-                                                ),
-                                            },
-                                        },
-                                    ],
-                                },
-                            ],
-                        },
-                        {
-                            $set: {
-                                followUpEmailClaimedAt: claimedAt,
-                            },
-                            $inc: {
-                                followUpEmailAttempts: 1,
-                            },
-                        },
-                        { new: true },
-                    );
+                const claimedOpportunity = await claimDueReminder(
+                    candidate._id.toString(),
+                    oldestAllowedReminder,
+                    claimedAt,
+                );
 
                 // Another worker may have claimed it first.
                 if (!claimedOpportunity) continue;
@@ -181,7 +200,7 @@ const processDueReminders = async (): Promise<void> => {
                     continue;
                 }
 
-                await sendFollowUpReminderEmail(user.email, {
+                await sendReminderEmail(user.email, {
                     name: user.name,
                     opportunityTitle: currentOpportunity.title,
                     organizationName:
