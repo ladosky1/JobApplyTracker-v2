@@ -14,6 +14,7 @@ import {
     resetPassword as resetPasswordService,
     changePassword as changePasswordService,
     logoutUser as logoutUserService,
+    updateDisplayName,
 } from "../services/authService.js";
 
 
@@ -186,6 +187,22 @@ export const changePassword = async (
     clearRefreshCookie(res);
 
     res.status(200).json(result);
+};
+
+export const updateName = async (
+    req: Request,
+    res: Response,
+) => {
+    if (!req.user) {
+        throw new AppError("Not authorized.", 401);
+    }
+
+    const user = await updateDisplayName(
+        req.user._id.toString(),
+        req.body.name,
+    );
+
+    res.status(200).json({ user });
 };
 
 

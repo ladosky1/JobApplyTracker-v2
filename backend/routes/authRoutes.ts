@@ -11,6 +11,7 @@ import {
     forgotPassword,
     resetPassword,
     changePassword,
+    updateName,
 } from "../controllers/authController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -32,6 +33,7 @@ import {
     forgotPasswordSchema,
     resetPasswordSchema,
     changePasswordSchema,
+    updateNameSchema,
 } from "../validators/authValidator.js";
 
 const router = express.Router();
@@ -76,6 +78,13 @@ router.post(
 );
 
 router.get("/me", protect, getMe);
+
+router.patch(
+    "/me/name",
+    protect,
+    validate(updateNameSchema),
+    updateName,
+);
 
 router.post(
     "/forgot-password",

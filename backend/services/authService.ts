@@ -607,3 +607,19 @@ export const logoutUser = async (
         message: "Logged out successfully.",
     };
 };
+
+export const updateDisplayName = async (
+    userId: string,
+    name: string,
+) => {
+    const user = await User.findById(userId);
+
+    if (!user) {
+        throw new AppError("User not found.", 404);
+    }
+
+    user.name = name.trim();
+    await user.save();
+
+    return getPublicUser(user);
+};
