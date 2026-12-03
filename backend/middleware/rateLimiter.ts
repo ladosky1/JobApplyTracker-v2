@@ -42,3 +42,9 @@ export const refreshLimiter = createRateLimiter(
     30,
     "Too many session-refresh requests. Please try again later.",
 );
+
+export const emailChangeLimiter = createRateLimiter(
+    15 * 60 * 1000,
+    5,
+    "Too many email-change attempts. Please try again in 15 minutes.",
+);

@@ -6,7 +6,7 @@ interface AuthEmailContent {
     code: string;
     title: string;
     message: string;
-    purpose: "verification" | "password-reset";
+    purpose: "verification" | "password-reset" | "email-change";
 }
 
 interface FollowUpReminderEmailContent {
@@ -40,12 +40,14 @@ const createAuthEmailTemplate = ({
     const actionDescription =
         purpose === "verification"
             ? "Verify your email address"
-            : "Reset your password";
+            : purpose === "email-change"
+                ? "Confirm your email change"
+                : "Reset your password";
 
     const expiryMessage =
-        purpose === "verification"
-            ? "This verification code expires in 15 minutes."
-            : "This password-reset code expires in 15 minutes.";
+        purpose === "password-reset"
+            ? "This password-reset code expires in 15 minutes."
+            : "This verification code expires in 15 minutes.";
 
     const text = [
         `Hello ${name},`,
@@ -109,7 +111,7 @@ const createAuthEmailTemplate = ({
 
                             <div style="padding:24px 16px;background:#f3fce8;border:1px solid #d9f0bb;border-radius:10px;text-align:center;">
                                 <p style="margin:0 0 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#4b5563;">
-                                    Your ${purpose === "verification" ? "verification" : "password reset"} code
+                                    Your ${purpose === "password-reset" ? "password reset" : "verification"} code
                                 </p>
 
                                 <p style="margin:0;font-size:32px;font-weight:700;letter-spacing:8px;color:#245c16;">
@@ -235,6 +237,21 @@ export const sendPasswordResetEmail = async (
         message:
             "We received a request to reset your J&GPursuits password. Enter the code below to continue.",
         purpose: "password-reset",
+    });
+};
+
+export const sendEmailChangeVerificationEmail = async (
+    email: string,
+    name: string,
+    code: string,
+): Promise<void> => {
+    await sendAuthEmail(email, {
+        name,
+        code,
+        title: "Confirm your email change",
+        message:
+            "We received a request to change the email address on your J&GPursuits account. Enter this code to confirm the new address.",
+        purpose: "email-change",
     });
 };
 

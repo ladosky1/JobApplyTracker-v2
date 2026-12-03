@@ -84,3 +84,15 @@ export const updateNameSchema = z.object({
             .max(80, "Name cannot exceed 80 characters."),
     }),
 });
+
+export const requestEmailChangeSchema = z.object({
+    body: z.object({
+        newEmail: emailSchema,
+    }),
+});
+
+export const verifyEmailChangeSchema = z.object({
+    body: z.object({
+        code: verificationCodeSchema,
+    }),
+});

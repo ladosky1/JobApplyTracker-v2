@@ -15,6 +15,8 @@ import {
     getSessions,
     revokeSession,
     revokeAllSessions,
+    requestEmailChange,
+    verifyEmailChange,
 } from "../controllers/authController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -26,6 +28,7 @@ import {
     verificationLimiter,
     passwordResetLimiter,
     refreshLimiter,
+    emailChangeLimiter,
 } from "../middleware/rateLimiter.js";
 
 import {
@@ -37,6 +40,8 @@ import {
     resetPasswordSchema,
     changePasswordSchema,
     updateNameSchema,
+    requestEmailChangeSchema,
+    verifyEmailChangeSchema,
 } from "../validators/authValidator.js";
 
 const router = express.Router();
@@ -87,6 +92,22 @@ router.patch(
     protect,
     validate(updateNameSchema),
     updateName,
+);
+
+router.post(
+    "/me/email-change",
+    protect,
+    emailChangeLimiter,
+    validate(requestEmailChangeSchema),
+    requestEmailChange,
+);
+
+router.post(
+    "/me/email-change/verify",
+    protect,
+    emailChangeLimiter,
+    validate(verifyEmailChangeSchema),
+    verifyEmailChange,
 );
 
 router.get("/sessions", protect, getSessions);

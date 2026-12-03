@@ -27,3 +27,11 @@ export interface ChangePasswordInput {
     currentPassword: string;
     newPassword: string;
 }
+
+export interface RequestEmailChangeInput {
+    newEmail: string;
+}
+
+export interface VerifyEmailChangeInput {
+    code: string;
+}

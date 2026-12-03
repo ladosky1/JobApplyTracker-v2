@@ -23,6 +23,11 @@ import {
     revokeAllUserSessions,
 } from "../services/sessionService.js";
 
+import {
+    requestEmailChange as requestEmailChangeService,
+    verifyEmailChange as verifyEmailChangeService,
+} from "../services/accountService.js";
+
 
 const getRefreshCookieOptions = () => ({
     httpOnly: true,
@@ -287,4 +292,36 @@ export const revokeAllSessions = async (
     res.status(200).json({
         message: "All sessions revoked successfully.",
     });
+};
+
+export const requestEmailChange = async (
+    req: Request,
+    res: Response,
+) => {
+    if (!req.user) {
+        throw new AppError("Not authorized.", 401);
+    }
+
+    const result = await requestEmailChangeService(
+        req.user._id.toString(),
+        req.body,
+    );
+
+    res.status(200).json(result);
+};
+
+export const verifyEmailChange = async (
+    req: Request,
+    res: Response,
+) => {
+    if (!req.user) {
+        throw new AppError("Not authorized.", 401);
+    }
+
+    const result = await verifyEmailChangeService(
+        req.user._id.toString(),
+        req.body,
+    );
+
+    res.status(200).json(result);
 };
