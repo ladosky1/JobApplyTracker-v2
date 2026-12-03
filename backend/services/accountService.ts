@@ -140,13 +140,11 @@ export const verifyEmailChange = async (
     });
 
     if (existingUser) {
-        await PendingEmailChange.deleteOne({ _id: pending._id });
-
         throw new AppError(
             "An account with this email already exists.",
             409,
-        );
-    }
+    );
+}
 
     const updatedUser = await User.findOneAndUpdate(
         { _id: userId, email: { $ne: pending.email } },

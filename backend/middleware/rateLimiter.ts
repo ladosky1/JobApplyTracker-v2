@@ -4,6 +4,7 @@ const createRateLimiter = (
     windowMs: number,
     limit: number,
     message: string,
+    skipInTest = false,
 ) =>
     rateLimit({
         windowMs,
@@ -11,6 +12,7 @@ const createRateLimiter = (
         standardHeaders: true,
         legacyHeaders: false,
         message: { message },
+        skip: () => skipInTest && process.env.NODE_ENV === "test",
     });
 
 export const loginLimiter = createRateLimiter(
@@ -47,4 +49,5 @@ export const emailChangeLimiter = createRateLimiter(
     15 * 60 * 1000,
     5,
     "Too many email-change attempts. Please try again in 15 minutes.",
+    true,
 );
