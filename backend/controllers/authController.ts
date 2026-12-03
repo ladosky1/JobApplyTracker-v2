@@ -17,6 +17,12 @@ import {
     updateDisplayName,
 } from "../services/authService.js";
 
+import { 
+    listActiveSessions,
+    revokeUserSession,
+    revokeAllUserSessions,
+} from "../services/sessionService.js";
+
 
 const getRefreshCookieOptions = () => ({
     httpOnly: true,
@@ -219,5 +225,66 @@ export const logoutUser = async (
 
     res.status(200).json({
         message: "Logged out successfully.",
+    });
+};
+
+export const getSessions = async (
+    req: Request,
+    res: Response,
+) => {
+    if (!req.user || !req.auth?.sessionId) {
+        throw new AppError("Not authorized.", 401);
+    }
+
+    const sessions = await listActiveSessions(
+        req.user._id.toString(),
+        req.auth.sessionId,
+    );
+
+    res.status(200).json({ sessions });
+};
+
+export const revokeSession = async (
+    req: Request,
+    res: Response,
+) => {
+    if (!req.user || !req.auth?.sessionId) {
+        throw new AppError("Not authorized.", 401);
+    }
+
+    const sessionId = req.params.sessionId;
+
+    if (typeof sessionId !== "string") {
+        throw new AppError("Session not found.", 404);
+    }
+
+    await revokeUserSession(
+        req.user._id.toString(),
+        sessionId,
+    );
+
+    if (sessionId === req.auth.sessionId) {
+        clearRefreshCookie(res);
+    }
+
+    res.status(200).json({
+        message: "Session revoked successfully.",
+    });
+};
+
+export const revokeAllSessions = async (
+    req: Request,
+    res: Response,
+) => {
+    if (!req.user) {
+        throw new AppError("Not authorized.", 401);
+    }
+
+    await revokeAllUserSessions(req.user._id.toString());
+
+    clearRefreshCookie(res);
+
+    res.status(200).json({
+        message: "All sessions revoked successfully.",
     });
 };

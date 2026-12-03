@@ -4,6 +4,7 @@ interface IRefreshSession {
     user: Types.ObjectId;
     tokenHash: string;
     usedTokenHashes: string[];
+    createdAt: Date;
     expiresAt: Date;
     revokedAt: Date | null;
 }

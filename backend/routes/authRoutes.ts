@@ -12,6 +12,9 @@ import {
     resetPassword,
     changePassword,
     updateName,
+    getSessions,
+    revokeSession,
+    revokeAllSessions,
 } from "../controllers/authController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -84,6 +87,16 @@ router.patch(
     protect,
     validate(updateNameSchema),
     updateName,
+);
+
+router.get("/sessions", protect, getSessions);
+
+router.delete("/sessions", protect, revokeAllSessions);
+
+router.delete(
+    "/sessions/:sessionId",
+    protect,
+    revokeSession,
 );
 
 router.post(
