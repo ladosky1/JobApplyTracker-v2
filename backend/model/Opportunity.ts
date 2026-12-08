@@ -12,6 +12,12 @@ export type GigStatus = (typeof GIG_STATUSES)[number];
 
 export type OpportunityStatus = JobStatus | GigStatus;
 
+export interface IOpportunityStatusHistory {
+    fromStatus: OpportunityStatus | null;
+    toStatus: OpportunityStatus;
+    changedAt: Date;
+}
+
 export interface IOpportunity {
     user: Types.ObjectId;
     type: OpportunityType;
@@ -19,6 +25,7 @@ export interface IOpportunity {
     organizationName?: string;
     category: Types.ObjectId;
     status: OpportunityStatus;
+    statusHistory: IOpportunityStatusHistory[];
     statusChangedAt: Date;
     link?: string;
     notes?: string;
@@ -79,6 +86,26 @@ const opportunitySchema = new mongoose.Schema<IOpportunity>(
                 "declined",
                 "cancelled",
             ],
+        },
+        statusHistory: {
+            type: [
+                {
+                    _id: false,
+                    fromStatus: {
+                        type: String,
+                        default: null,
+                    },
+                    toStatus: {
+                        type: String,
+                        required: true,
+                    },
+                    changedAt: {
+                        type: Date,
+                        required: true,
+                    },
+                },
+            ],
+            default: [],
         },
         statusChangedAt: {
             type: Date,

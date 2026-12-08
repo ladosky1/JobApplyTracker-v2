@@ -365,6 +365,13 @@ export const createOpportunity = async (
         input.type === "job" && status !== "saved"
             ? new Date()
             : null,
+        statusHistory: [
+            {
+                fromStatus: null,
+                toStatus: status,
+                changedAt: new Date(),
+            },
+        ],
         followUpAt: input.followUpAt
             ? new Date(input.followUpAt)
             : null,
@@ -434,9 +441,15 @@ export const updateOpportunity = async (
         input.status !== opportunity.status
     ) {
         const previousStatus = opportunity.status;
+        const changedAt = new Date();
 
         opportunity.status = input.status;
         opportunity.statusChangedAt = new Date();
+        opportunity.statusHistory.push({
+            fromStatus: previousStatus,
+            toStatus: input.status,
+            changedAt,
+        });
 
         if (
             opportunity.type === "job" &&

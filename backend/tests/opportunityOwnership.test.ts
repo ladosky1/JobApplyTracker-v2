@@ -185,4 +185,70 @@ describe("Opportunity ownership protection", () => {
 
         assert.equal(opportunity.title, "Backend Developer");
     });
+
+    it("records the initial status when creating an opportunity", async () => {
+        const opportunity = await createOpportunity(userA._id.toString(), {
+            type: "job",
+            title: "New Test Opportunity",
+        });
+
+        assert.equal(opportunity.status, "saved");
+        assert.equal(opportunity.statusHistory.length, 1);
+        assert.equal(opportunity.statusHistory[0].fromStatus, null);
+        assert.equal(opportunity.statusHistory[0].toStatus, "saved");
+        assert.ok(opportunity.statusHistory[0].changedAt instanceof Date);
+    });
+
+    it("appends a history entry when the status changes", async () => {
+        const beforeUpdate = await Opportunity.findById(userAOpportunityId);
+        assert.ok(beforeUpdate);
+
+        const previousHistoryLength = beforeUpdate.statusHistory.length;
+
+        const updated = await updateOpportunity(
+            userA._id.toString(),
+            userAOpportunityId,
+            { status: "interview" },
+        );
+
+        assert.equal(updated.status, "interview");
+        assert.equal(updated.statusHistory.length, previousHistoryLength + 1);
+
+        const latestEntry = updated.statusHistory.at(-1);
+        assert.ok(latestEntry);
+        assert.equal(latestEntry.fromStatus, "applied");
+        assert.equal(latestEntry.toStatus, "interview");
+        assert.ok(latestEntry.changedAt instanceof Date);
+    });
+
+    it("does not append history when the status stays the same", async () => {
+        const beforeUpdate = await Opportunity.findById(userAOpportunityId);
+        assert.ok(beforeUpdate);
+
+        const previousHistoryLength = beforeUpdate.statusHistory.length;
+
+        const updated = await updateOpportunity(
+            userA._id.toString(),
+            userAOpportunityId,
+            { status: "applied" },
+        );
+
+        assert.equal(updated.statusHistory.length, previousHistoryLength);
+    });
+
+    it("does not append history for an unrelated update", async () => {
+        const beforeUpdate = await Opportunity.findById(userAOpportunityId);
+        assert.ok(beforeUpdate);
+
+        const previousHistoryLength = beforeUpdate.statusHistory.length;
+
+        const updated = await updateOpportunity(
+            userA._id.toString(),
+            userAOpportunityId,
+            { title: "Updated title only" },
+        );
+
+        assert.equal(updated.title, "Updated title only");
+        assert.equal(updated.statusHistory.length, previousHistoryLength);
+    });
 });
