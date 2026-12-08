@@ -174,6 +174,7 @@ describe("Account email change", () => {
         });
 
     before(async () => {
+        process.env.NODE_ENV = "test";
         process.env.JWT_SECRET = jwtSecret;
         process.env.AUTH_CODE_SECRET = authCodeSecret;
 
