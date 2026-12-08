@@ -5,6 +5,7 @@ import validate from "../middleware/validate.js";
 
 import {
     createOpportunity,
+    exportOpportunitiesCsv,
     deleteOpportunity,
     getDashboardSummary,
     getOpportunities,
@@ -40,6 +41,8 @@ router.get(
     validate(getRemindersSchema),
     getReminders,
 );
+
+router.get("/export", exportOpportunitiesCsv);
 
 router.get("/:opportunityId", getOpportunityById);
 

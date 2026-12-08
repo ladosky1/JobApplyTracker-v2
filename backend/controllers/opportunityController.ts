@@ -10,6 +10,7 @@ import {
     getDashboardSummary as getDashboardSummaryService,
     updateOpportunity as updateOpportunityService,
     deleteOpportunity as deleteOpportunityService,
+    exportOpportunitiesCsv as exportOpportunitiesCsvService,
 } from "../services/opportunityService.js";
 
 import {
@@ -157,6 +158,28 @@ export const getDashboardSummary = async (
         const summary = await getDashboardSummaryService(userId);
 
         res.status(200).json({ summary });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const exportOpportunitiesCsv = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+): Promise<void> => {
+    try {
+        const userId = getAuthenticatedUserId(req);
+        const csv = await exportOpportunitiesCsvService(userId);
+
+        res
+            .status(200)
+            .type("text/csv")
+            .setHeader(
+                "Content-Disposition",
+                'attachment; filename="opportunities.csv"',
+            )
+            .send(csv);
     } catch (error) {
         next(error);
     }

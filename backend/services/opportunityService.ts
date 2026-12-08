@@ -1100,3 +1100,69 @@ export const getDashboardSummary = async (userId: string) => {
         ),
     };
 };
+
+const escapeCsvCell = (value: unknown): string => {
+    let cell = value == null ? "" : String(value);
+
+    // Prevent spreadsheet formula injection for untrusted text values.
+    if (/^[\t\r ]*[=+\-@]/.test(cell)) {
+        cell = `'${cell}`;
+    }
+
+    return `"${cell.replace(/"/g, '""')}"`;
+};
+
+export const exportOpportunitiesCsv = async (userId: string) => {
+    const opportunities = await Opportunity.find({
+        user: new mongoose.Types.ObjectId(userId),
+    })
+        .populate("category", "name")
+        .sort({ createdAt: -1, _id: -1 });
+
+    const headers = [
+        "Type",
+        "Title",
+        "Organization",
+        "Category",
+        "Status",
+        "Link",
+        "Notes",
+        "Applied At",
+        "Follow-up At",
+        "Created At",
+        "Updated At",
+        "Status History",
+    ];
+
+    const rows = opportunities.map((opportunity) => {
+        const category = opportunity.category as unknown as {
+            name?: string;
+        };
+
+        const statusHistory = opportunity.statusHistory.map((entry) => ({
+            fromStatus: entry.fromStatus,
+            toStatus: entry.toStatus,
+            changedAt: entry.changedAt?.toISOString(),
+        }));
+
+        return [
+            opportunity.type,
+            opportunity.title,
+            opportunity.organizationName,
+            category.name,
+            opportunity.status,
+            opportunity.link,
+            opportunity.notes,
+            opportunity.appliedAt?.toISOString(),
+            opportunity.followUpAt?.toISOString(),
+            opportunity.createdAt?.toISOString(),
+            opportunity.updatedAt?.toISOString(),
+            JSON.stringify(statusHistory),
+        ].map(escapeCsvCell);
+    });
+
+    return [
+        headers.map(escapeCsvCell).join(","),
+        ...rows.map((row) => row.join(",")),
+    ].join("\r\n");
+};
