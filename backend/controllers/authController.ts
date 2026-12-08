@@ -26,6 +26,7 @@ import {
 import {
     requestEmailChange as requestEmailChangeService,
     verifyEmailChange as verifyEmailChangeService,
+    deleteAccount as deleteAccountService,
 } from "../services/accountService.js";
 
 
@@ -322,6 +323,24 @@ export const verifyEmailChange = async (
         req.user._id.toString(),
         req.body,
     );
+
+    res.status(200).json(result);
+};
+
+export const deleteAccount = async (
+    req: Request,
+    res: Response,
+) => {
+    if (!req.user) {
+        throw new AppError("Not authorized.", 401);
+    }
+
+    const result = await deleteAccountService(
+        req.user._id.toString(),
+        req.body.currentPassword,
+    );
+
+    clearRefreshCookie(res);
 
     res.status(200).json(result);
 };

@@ -17,6 +17,7 @@ import {
     revokeAllSessions,
     requestEmailChange,
     verifyEmailChange,
+    deleteAccount,
 } from "../controllers/authController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -42,6 +43,7 @@ import {
     updateNameSchema,
     requestEmailChangeSchema,
     verifyEmailChangeSchema,
+    deleteAccountSchema,
 } from "../validators/authValidator.js";
 
 const router = express.Router();
@@ -108,6 +110,13 @@ router.post(
     emailChangeLimiter,
     validate(verifyEmailChangeSchema),
     verifyEmailChange,
+);
+
+router.delete(
+    "/me",
+    protect,
+    validate(deleteAccountSchema),
+    deleteAccount,
 );
 
 router.get("/sessions", protect, getSessions);

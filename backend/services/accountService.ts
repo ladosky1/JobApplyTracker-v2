@@ -13,6 +13,11 @@ import type {
     RequestEmailChangeInput,
     VerifyEmailChangeInput,
 } from "../types/authTypes.js";
+import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
+import Opportunity from "../model/Opportunity.js";
+import Category from "../model/Category.js";
+import RefreshSession from "../model/RefreshSession.js";
 
 const EMAIL_CHANGE_CODE_EXPIRY_MINUTES = 15;
 const EMAIL_CHANGE_REQUEST_EXPIRY_HOURS = 24;
@@ -161,4 +166,43 @@ export const verifyEmailChange = async (
     return {
         message: "Email address updated successfully.",
     };
+};
+
+export const deleteAccount = async (
+    userId: string,
+    currentPassword: string,
+): Promise<{ message: string }> => {
+    const session = await mongoose.startSession();
+
+    try {
+        await session.withTransaction(async () => {
+            const user = await User.findById(userId)
+                .select("+passwordHash")
+                .session(session);
+
+            if (!user) {
+                throw new AppError("User not found.", 404);
+            }
+
+            const isPasswordValid = await bcrypt.compare(
+                currentPassword,
+                user.passwordHash,
+            );
+
+            if (!isPasswordValid) {
+                throw new AppError("Current password is incorrect.", 400);
+            }
+
+            await Opportunity.deleteMany({ user: userId }).session(session);
+            await Category.deleteMany({ user: userId }).session(session);
+            await RefreshSession.deleteMany({ user: userId }).session(session);
+            await PendingEmailChange.deleteMany({ user: userId }).session(session);
+
+            await User.deleteOne({ _id: userId }).session(session);
+        });
+
+        return { message: "Account deleted successfully." };
+    } finally {
+        await session.endSession();
+    }
 };

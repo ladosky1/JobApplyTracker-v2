@@ -96,3 +96,12 @@ export const verifyEmailChangeSchema = z.object({
         code: verificationCodeSchema,
     }),
 });
+
+export const deleteAccountSchema = z.object({
+    body: z.object({
+        currentPassword: z
+            .string()
+            .min(1, "Current password is required.")
+            .max(128, "Password cannot exceed 128 characters."),
+    }),
+});
