@@ -76,4 +76,13 @@ export const opportunityService = {
 
     return response.data;
   },
+
+  async exportOpportunities(): Promise<Blob> {
+    const response = await apiClient.get<Blob>(
+      `${BASE_URL}/export`,
+      { responseType: "blob" },
+    );
+
+    return response.data;
+  },
 };

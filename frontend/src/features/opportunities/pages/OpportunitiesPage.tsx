@@ -20,6 +20,7 @@ import {
   IconBriefcase,
   IconPlus,
   IconSearch,
+  IconDownload,
 } from "@tabler/icons-react";
 import { useSearchParams } from "react-router-dom";
 
@@ -33,6 +34,8 @@ import type {
   OpportunityStatus,
   OpportunityType,
 } from "../types/opportunityTypes";
+import { opportunityService } from "../services/opportunityService";
+
 
 type TabValue = "all" | OpportunityType;
 
@@ -74,6 +77,8 @@ const PAGE_SIZE = 10;
 const OpportunitiesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const requestedType = searchParams.get("type");
 
@@ -207,6 +212,29 @@ const OpportunitiesPage = () => {
     });
   };
 
+  const handleExport = async () => {
+    setIsExporting(true);
+    setExportError(null);
+
+    try {
+      const blob = await opportunityService.exportOpportunities();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "opportunities.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      URL.revokeObjectURL(url);
+    } catch {
+      setExportError("Unable to export opportunities. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <>
       <Stack gap="lg">
@@ -219,12 +247,29 @@ const OpportunitiesPage = () => {
           </Stack>
 
           <Button
+            variant="light"
+            leftSection={<IconDownload size={16} />}
+            onClick={handleExport}
+            loading={isExporting}
+            disabled={isExporting}>
+            Export CSV
+          </Button>
+
+          <Button
             leftSection={<IconPlus size={16} />}
-            onClick={() => setIsCreateModalOpen(true)}
-          >
+            onClick={() => setIsCreateModalOpen(true)}>
             Add opportunity
           </Button>
         </Group>
+
+        {exportError && (
+          <Alert
+            icon={<IconAlertCircle size={18} />}
+            title="Export failed"
+            color="red">
+            {exportError}
+          </Alert>
+        )}
 
         <Tabs value={activeTab} onChange={handleTabChange}>
           <Tabs.List>
@@ -241,8 +286,7 @@ const OpportunitiesPage = () => {
             value={searchValue}
             onChange={(event) =>
               handleSearchChange(event.currentTarget.value)
-            }
-          />
+            }/>
 
           <Group grow align="flex-start">
             <Select
