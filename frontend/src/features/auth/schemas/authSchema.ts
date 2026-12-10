@@ -140,3 +140,35 @@ export const changePasswordSchema = z
 export type ChangePasswordFormValues = z.infer<
   typeof changePasswordSchema
 >;
+
+export const updateNameSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Name must be at least 2 characters.')
+    .max(80, 'Name cannot exceed 80 characters.'),
+});
+
+export type UpdateNameFormValues = z.infer<typeof updateNameSchema>;
+
+export const requestEmailChangeSchema = z.object({
+  newEmail: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Please enter a valid email address'),
+});
+
+export const verifyEmailChangeSchema = z.object({
+  code: z
+    .string()
+    .regex(/^\d{6}$/, 'Verification code must be exactly 6 digits'),
+});
+
+export type RequestEmailChangeFormValues = z.infer<
+  typeof requestEmailChangeSchema
+>;
+
+export type VerifyEmailChangeFormValues = z.infer<
+  typeof verifyEmailChangeSchema
+>;

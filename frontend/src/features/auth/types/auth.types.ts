@@ -57,3 +57,15 @@ export interface ChangePasswordRequest {
   currentPassword: string;
   newPassword: string;
 }
+
+export interface UpdateNameRequest {
+  name: string;
+}
+
+export interface RequestEmailChangeRequest {
+  newEmail: string;
+}
+
+export interface VerifyEmailChangeRequest {
+  code: string;
+}

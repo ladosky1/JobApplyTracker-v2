@@ -18,6 +18,9 @@ import type {
   ResendVerificationRequest,
   ResetPasswordRequest,
   VerifyEmailRequest,
+  UpdateNameRequest,
+  RequestEmailChangeRequest,
+  VerifyEmailChangeRequest,
 } from '../types/auth.types';
 
 const mapAuthUser = (user: AuthUserResponse): AuthUser => ({
@@ -120,6 +123,36 @@ export const authService = {
     );
 
     tokenManager.clearAccessToken();
+    return data;
+  },
+
+  async updateName(payload: UpdateNameRequest): Promise<AuthUser> {
+    const { data } = await apiClient.patch<{
+      user: AuthUserResponse;
+    }>('/auth/me/name', payload);
+
+    return mapAuthUser(data.user);
+  },
+
+  async requestEmailChange(
+    payload: RequestEmailChangeRequest,
+  ): Promise<MessageResponse> {
+    const { data } = await apiClient.post<MessageResponse>(
+      '/auth/me/email-change',
+      payload,
+    );
+
+    return data;
+  },
+
+  async verifyEmailChange(
+    payload: VerifyEmailChangeRequest,
+  ): Promise<MessageResponse> {
+    const { data } = await apiClient.post<MessageResponse>(
+      '/auth/me/email-change/verify',
+      payload,
+    );
+
     return data;
   },
 };

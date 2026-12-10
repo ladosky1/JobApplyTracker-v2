@@ -91,10 +91,16 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   }, []);
 
+  const updateUser = useCallback((updatedUser: AuthUser) => {
+    sessionRestorePromise = Promise.resolve(updatedUser);
+    setUser(updatedUser);
+  }, []);
+
   const value: AuthContextValue = {
     user,
     isAuthenticated: user !== null,
     isLoading,
+    updateUser,
     login,
     logout,
   };
