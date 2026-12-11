@@ -29,6 +29,11 @@ import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../auth/context/useAuth';
 import { authService } from '../../auth/services/authService';
+import { 
+  useSessions, 
+  useRevokeSession, 
+  useRevokeAllSessions 
+} from '../hooks/useSessions';
 
 import {
   changePasswordSchema,
@@ -67,7 +72,7 @@ const formatAccountDate = (date: string): string => {
 };
 
 const SettingsPage = () => {
-  const { user, logout, updateUser } = useAuth();
+  const { user, logout, updateUser, clearAuth } = useAuth();
   const navigate = useNavigate();
   const [nameError, setNameError] = useState<string | null>(null);
   const [nameSuccess, setNameSuccess] = useState<string | null>(null);
@@ -232,6 +237,36 @@ const SettingsPage = () => {
   const onSubmit = (values: ChangePasswordFormValues) => {
     setErrorMessage(null);
     changePasswordMutation.mutate(values);
+  };
+
+  const { 
+    data: sessionsData, 
+    isLoading: 
+    isSessionsLoading, 
+    isError: isSessionsError 
+  } = useSessions();
+
+  const revokeSessionMutation = useRevokeSession();
+  const revokeAllSessionsMutation = useRevokeAllSessions();
+
+  const handleRevokeSession = (sessionId: string, isCurrent: boolean) => {
+    revokeSessionMutation.mutate(sessionId, {
+      onSuccess: () => {
+        if (isCurrent) {
+          clearAuth();
+          navigate('/login', { replace: true });
+        }
+      },
+    });
+  };
+
+  const handleRevokeAllSessions = () => {
+    revokeAllSessionsMutation.mutate(undefined, {
+      onSuccess: () => {
+        clearAuth();
+        navigate('/login', { replace: true });
+      },
+    });
   };
 
   return (
@@ -482,6 +517,81 @@ const SettingsPage = () => {
               sessions. You will need to sign in again using your new
               password.
             </Text>
+
+            <Card withBorder radius="md" p="lg">
+              <Stack gap="md">
+                <Title order={4}>Active sessions</Title>
+                <Text size="sm" c="dimmed">
+                  Manage devices currently signed in to your account.
+                </Text>
+
+                <Divider />
+
+                {isSessionsLoading && (
+                  <Text size="sm" c="dimmed">Loading active sessions...</Text>
+                )}
+
+                {isSessionsError && (
+                  <Alert color="red" variant="light">
+                    Unable to load your active sessions. Please try again.
+                  </Alert>
+                )}
+
+                {!isSessionsLoading && !isSessionsError &&
+                  sessionsData?.sessions.map((session) => (
+                    <Stack key={session.id} gap="xs">
+                      <Text fw={600}>
+                        {session.isCurrent ? 'This device (Current session)' : 'Other device'}
+                      </Text>
+
+                      <Text size="xs" c="dimmed">
+                        Started: {formatAccountDate(session.createdAt)}
+                      </Text>
+
+                      <Text size="xs" c="dimmed">
+                        Expires: {formatAccountDate(session.expiresAt)}
+                      </Text>
+
+                      <Button
+                        color="red"
+                        variant="light"
+                        size="xs"
+                        disabled={revokeSessionMutation.isPending}
+                        loading={
+                          revokeSessionMutation.isPending &&
+                          revokeSessionMutation.variables === session.id
+                        }
+                        onClick={() =>
+                          handleRevokeSession(session.id, session.isCurrent)
+                        }
+                      >
+                        Revoke session
+                      </Button>
+
+                      <Divider />
+                    </Stack>
+                  ))}
+
+                {!isSessionsLoading && !isSessionsError &&
+                  sessionsData?.sessions.length === 0 && (
+                    <Text size="sm" c="dimmed">No active sessions found.</Text>
+                  )}
+
+                <Button
+                  color="red"
+                  variant="outline"
+                  disabled={
+                    revokeAllSessionsMutation.isPending ||
+                    !sessionsData?.sessions.length
+                  }
+                  loading={revokeAllSessionsMutation.isPending}
+                  onClick={handleRevokeAllSessions}
+                >
+                  Revoke all sessions
+                </Button>
+              </Stack>
+            </Card>
+
           </Stack>
         </Card>
       </Stack>

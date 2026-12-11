@@ -7,6 +7,7 @@ export interface AuthContextValue {
   isLoading: boolean;
   updateUser: (user: AuthUser) => void;
   login: (payload: LoginRequest) => Promise<void>;
+  clearAuth: () => void;
   logout: () => Promise<void>;
 }
 

@@ -82,6 +82,13 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setUser(response.user);
   }, []);
 
+  const clearAuth = useCallback(() => {
+    tokenManager.clearAccessToken();
+    sessionRestorePromise = Promise.resolve(null);
+
+    setUser(null);
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await authService.logout();
@@ -102,6 +109,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     isLoading,
     updateUser,
     login,
+    clearAuth,
     logout,
   };
 

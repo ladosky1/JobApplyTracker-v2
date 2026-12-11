@@ -69,3 +69,14 @@ export interface RequestEmailChangeRequest {
 export interface VerifyEmailChangeRequest {
   code: string;
 }
+
+export interface AuthSession {
+  id: string;
+  createdAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
+export interface AuthSessionsResponse {
+  sessions: AuthSession[];
+}
