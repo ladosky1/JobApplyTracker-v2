@@ -80,3 +80,7 @@ export interface AuthSession {
 export interface AuthSessionsResponse {
   sessions: AuthSession[];
 }
+
+export interface DeleteAccountRequest {
+  currentPassword: string;
+}

@@ -20,6 +20,7 @@ import type {
   UpdateNameRequest,
   RequestEmailChangeRequest,
   VerifyEmailChangeRequest,
+  DeleteAccountRequest,
 } from '../types/auth.types';
 
 const mapAuthUser = (user: AuthUserResponse): AuthUser => ({
@@ -150,6 +151,17 @@ export const authService = {
     const { data } = await apiClient.post<MessageResponse>(
       '/auth/me/email-change/verify',
       payload,
+    );
+
+    return data;
+  },
+
+  async deleteAccount(
+    payload: DeleteAccountRequest,
+  ): Promise<MessageResponse> {
+    const { data } = await apiClient.delete<MessageResponse>(
+      '/auth/me',
+      { data: payload },
     );
 
     return data;

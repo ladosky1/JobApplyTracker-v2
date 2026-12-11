@@ -7,39 +7,44 @@ import {
 import { sessionService } from '../services/sessionService';
 
 export const sessionKeys = {
-  all: ['sessions'] as const,
-  lists: () => [...sessionKeys.all, 'list'] as const,
+  all: (userId: string) => ['sessions', userId] as const,
+  lists: (userId: string) => [...sessionKeys.all(userId), 'list'] as const,
 };
 
-export const useSessions = () => {
+export const useSessions = (userId: string | undefined) => {
   return useQuery({
-    queryKey: sessionKeys.lists(),
+    queryKey: userId
+      ? sessionKeys.lists(userId)
+      : ['sessions', 'disabled'],
     queryFn: sessionService.getSessions,
+    enabled: Boolean(userId),
   });
 };
 
-export const useRevokeSession = () => {
+interface RevokeSessionVariables {
+  sessionId: string;
+  isCurrent: boolean;
+}
+
+export const useRevokeSession = (userId: string | undefined) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: sessionService.revokeSession,
-    onSuccess: () => {
-      return queryClient.invalidateQueries({
-        queryKey: sessionKeys.all,
-      });
+    mutationFn: ({ sessionId }: RevokeSessionVariables) =>
+      sessionService.revokeSession(sessionId),
+
+    onSuccess: (_data, variables) => {
+      if (!variables.isCurrent && userId) {
+        return queryClient.invalidateQueries({
+          queryKey: sessionKeys.all(userId),
+        });
+      }
     },
   });
 };
 
 export const useRevokeAllSessions = () => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: sessionService.revokeAllSessions,
-    onSuccess: () => {
-      return queryClient.invalidateQueries({
-        queryKey: sessionKeys.all,
-      });
-    },
   });
 };
