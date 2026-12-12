@@ -20,6 +20,12 @@ export type GigStatus =
 
 export type OpportunityStatus = JobStatus | GigStatus;
 
+export interface OpportunityStatusHistory {
+  fromStatus: OpportunityStatus | null;
+  toStatus: OpportunityStatus;
+  changedAt: string;
+}
+
 export type OpportunitySort =
   | "newest"
   | "oldest"
@@ -60,6 +66,7 @@ export interface Opportunity {
   category: OpportunityCategory;
   status: OpportunityStatus;
   statusChangedAt: string;
+  statusHistory: OpportunityStatusHistory[];
   appliedAt: string | null;
   link?: string;
   notes?: string;

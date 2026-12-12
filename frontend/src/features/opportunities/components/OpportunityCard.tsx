@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { KeyboardEvent } from "react";
 import {
   ActionIcon,
   Alert,
@@ -21,6 +22,7 @@ import EditOpportunityModal from "./EditOpportunityModal";
 import { formatDate, formatStatus } from "../utils/opportunityFormatters";
 
 import type { Opportunity } from "../types/opportunityTypes";
+import OpportunityDetailsModal from "./OpportunityDetailsModal";
 
 interface OpportunityCardProps {
   opportunity: Opportunity;
@@ -29,6 +31,7 @@ interface OpportunityCardProps {
 const OpportunityCard = ({ opportunity }: OpportunityCardProps) => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
   const deleteOpportunity = useDeleteOpportunity();
 
@@ -38,9 +41,28 @@ const OpportunityCard = ({ opportunity }: OpportunityCardProps) => {
     });
   };
 
+  const handleCardKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Don't activate the card when an action control has focus.
+    if (event.target !== event.currentTarget) return;
+
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      setIsDetailsModalOpen(true);
+    }
+  };
+
   return (
     <>
-      <Card withBorder radius="md" padding="lg">
+      <Card 
+        withBorder
+        radius="md"
+        padding="lg"
+        role="group"
+        aria-label={`${opportunity.title} opportunity`}
+        tabIndex={0}
+        onClick={() => setIsDetailsModalOpen(true)}
+        onKeyDown={handleCardKeyDown}
+        style={{ cursor: "pointer" }}>
         <Stack gap="sm">
           <Group justify="space-between" align="flex-start">
             <Stack gap={4} style={{ flex: 1 }}>
@@ -61,7 +83,10 @@ const OpportunityCard = ({ opportunity }: OpportunityCardProps) => {
                 variant="subtle"
                 color="gray"
                 aria-label={`Edit ${opportunity.title}`}
-                onClick={() => setIsEditModalOpen(true)}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setIsEditModalOpen(true);
+                }}
               >
                 <IconPencil size={17} />
               </ActionIcon>
@@ -70,7 +95,8 @@ const OpportunityCard = ({ opportunity }: OpportunityCardProps) => {
                 variant="subtle"
                 color="red"
                 aria-label={`Delete ${opportunity.title}`}
-                onClick={() => {
+                onClick={(event) => {
+                  event.stopPropagation();
                   deleteOpportunity.reset();
                   setIsDeleteModalOpen(true);
                 }}
@@ -120,6 +146,12 @@ const OpportunityCard = ({ opportunity }: OpportunityCardProps) => {
         opportunity={opportunity}
         opened={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
+      />
+
+      <OpportunityDetailsModal
+        opportunityId={opportunity._id}
+        opened={isDetailsModalOpen}
+        onClose={() => setIsDetailsModalOpen(false)}
       />
 
       <Modal

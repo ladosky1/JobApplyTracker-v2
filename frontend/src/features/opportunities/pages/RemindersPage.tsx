@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Alert,
   Badge,
@@ -23,6 +24,7 @@ import {
 import { useSearchParams } from "react-router-dom";
 
 import { useReminders } from "../../opportunities/hooks/useReminders";
+import OpportunityDetailsModal from "../components/OpportunityDetailsModal";
 
 import type {
   OpportunityType,
@@ -66,6 +68,7 @@ const formatDateTime = (date: string | null | undefined) => {
 
 const RemindersPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedOpportunityId, setSelectedOpportunityId] = useState<string | null>(null);
 
   const requestedStatus = searchParams.get("status");
 
@@ -154,6 +157,7 @@ const RemindersPage = () => {
   };
 
   return (
+    <>
     <Stack gap="lg">
       <Stack gap={4}>
         <Title order={2}>Reminders</Title>
@@ -254,6 +258,17 @@ const RemindersPage = () => {
                     withBorder
                     radius="md"
                     padding="lg"
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`View details for ${reminder.title}`}
+                    style={{ cursor: "pointer" }}
+                    onClick={() => setSelectedOpportunityId(reminder._id)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelectedOpportunityId(reminder._id);
+                      }
+                    }}
                   >
                     <Stack gap="sm">
                       <Group
@@ -344,6 +359,13 @@ const RemindersPage = () => {
         </Stack>
       )}
     </Stack>
+
+    <OpportunityDetailsModal
+      opportunityId={selectedOpportunityId}
+      opened={Boolean(selectedOpportunityId)}
+      onClose={() => setSelectedOpportunityId(null)}
+    />
+    </>
   );
 };
 

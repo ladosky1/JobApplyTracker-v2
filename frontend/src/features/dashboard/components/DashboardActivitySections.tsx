@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Alert,
   Badge,
@@ -22,6 +23,7 @@ import {
 
 import { useOpportunities } from "../../opportunities/hooks/useOpportunities";
 import { formatMonthLabel, formatStatusLabel } from "../utils/dashboardFormatters";
+import OpportunityDetailsModal from "../../opportunities/components/OpportunityDetailsModal";
 
 import type {
   DashboardActivity,
@@ -139,6 +141,7 @@ export const DashboardActivityChart = ({
 };
 
 export const DashboardRecentOpportunities = () => {
+  const [selectedOpportunityId, setSelectedOpportunityId] = useState<string | null>(null);
   const {
     data,
     isPending,
@@ -176,6 +179,7 @@ export const DashboardRecentOpportunities = () => {
   const opportunities = data?.opportunities ?? [];
 
   return (
+    <>
     <Card
       withBorder
       radius="lg"
@@ -218,7 +222,18 @@ export const DashboardRecentOpportunities = () => {
 
               <Table.Tbody>
                 {opportunities.map((opportunity) => (
-                  <Table.Tr key={opportunity._id}>
+                  <Table.Tr 
+                    key={opportunity._id}
+                    tabIndex={0}
+                    aria-label={`View details for ${opportunity.title}`}
+                    style={{ cursor: "pointer" }}
+                    onClick={() => setSelectedOpportunityId(opportunity._id)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelectedOpportunityId(opportunity._id);
+                      }
+                    }}>
                     <Table.Td>
                       <Stack gap={2}>
                         <Text size="sm" fw={600}>
@@ -266,5 +281,12 @@ export const DashboardRecentOpportunities = () => {
         )}
       </Stack>
     </Card>
+
+    <OpportunityDetailsModal
+      opportunityId={selectedOpportunityId}
+      opened={Boolean(selectedOpportunityId)}
+      onClose={() => setSelectedOpportunityId(null)}
+    />
+    </>
   );
 };
